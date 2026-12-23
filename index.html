@@ -138,7 +138,9 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tablewrap .sum { min-width: 560px; }
 .regstatus { font-size: 15px; font-weight: 500; }
 h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
-@media (max-width: 480px) { .st { padding: 10px; gap: 8px; } .st small { white-space: nowrap; } }
+@media (max-width: 480px) { .st { padding: 10px; gap: 8px; } .st small { white-space: nowrap; }
+  /* No celular, a etiqueta da resposta fica embaixo do texto, para não apertar as palavras. */
+  .opt { flex-wrap: wrap; row-gap: 4px; } .opt .t { flex: 1 1 0; } .tag { flex: 0 0 calc(100% - 42px); margin-left: 42px; padding-top: 0; } .tag:empty { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -163,7 +165,7 @@ h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
     <ul class="route">
       <li><b>1.</b><span>Leia o material e assista ao vídeo até o final. As perguntas só abrem depois disso.</span></li>
       <li><b>2.</b><span>Acerte pelo menos 3 de 4 perguntas para liberar o próximo módulo.</span></li>
-      <li><b>3.</b><span>Abaixo disso, volte ao material e refaça as perguntas, que mudam de ordem.</span></li>
+      <li><b>3.</b><span>Abaixo disso, volte ao material e tente de novo, com outras perguntas.</span></li>
     </ul>
     <form class="form" id="idform" novalidate>
       <div class="field"><label for="f-name">Nome completo</label><input id="f-name" name="name" type="text" autocomplete="name" required><span class="err" id="e-name" aria-live="polite"></span></div>
@@ -205,6 +207,7 @@ h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
 var PASS_RATE = 0.7; // nota mínima de cada módulo (70%)
 var KEY = 'siggo-seguranca-v3';
 var OLD_KEY = 'siggo-seguranca-v2'; // versão anterior (3 módulos): só o nome e o e-mail são reaproveitados
+// Cada módulo tem 4 temas, e cada tema tem 2 versões da pergunta. A cada tentativa o site sorteia uma versão de cada tema.
 var MODULES = [
   {
     title: 'Senhas e 2\u00a0fatores',
@@ -218,18 +221,34 @@ var MODULES = [
     note: 'Nunca informe sua senha nem o código de verificação, nem para quem diz que é da TI.',
     video: 'senhas-e-2-fatores.mp4',
     questions: [
-      { q: 'Qual destas senhas é a mais forte?',
-        opts: ['123456', 'siggo2026', 'Livro-Ponte-Garfo-Neve#58', 'Maria15031990'], a: 2,
-        why: 'Ela é longa, junta palavras sem relação entre si e não usa dados pessoais.' },
-      { q: 'Por que não se deve usar a mesma senha em vários serviços?',
-        opts: ['Porque fica mais difícil de digitar', 'Porque, se um serviço vazar, os outros também ficam expostos', 'Porque os sites bloqueiam senhas repetidas', 'Não há problema nisso'], a: 1,
-        why: 'Golpistas testam senhas vazadas em outros serviços. Uma senha diferente por serviço limita o estrago.' },
-      { q: 'Para que serve a verificação em duas etapas?',
-        opts: ['Para trocar a senha a cada semana', 'Para que só a senha não seja suficiente para entrar na sua conta', 'Para deixar o login mais rápido', 'Para esconder o e-mail do usuário'], a: 1,
-        why: 'Mesmo que a senha vaze, quem não tem o seu segundo fator, como o código no celular, não consegue entrar.' },
-      { q: 'Alguém diz ser da TI e pede o código que acabou de chegar no seu celular. O que fazer?',
-        opts: ['Passar o código, porque é da TI', 'Passar só metade do código', 'Não passar o código e avisar a TI pelo canal oficial', 'Passar o código e trocar a senha depois'], a: 2,
-        why: 'O código é a segunda barreira da sua conta. Ninguém legítimo, nem a TI, precisa dele.' }
+      // senha forte
+      [ { q: 'Qual destas senhas é a mais forte?',
+          opts: ['123456', 'siggo2026', 'Livro-Ponte-Garfo-Neve#58', 'Maria15031990'], a: 2,
+          why: 'Ela é longa, junta palavras sem relação entre si e não usa dados pessoais.' },
+        { q: 'Qual é o melhor jeito de criar uma senha forte e fácil de lembrar?',
+          opts: ['Trocar letras por números, como S1gg0', 'Usar o nome de um filho com o ano de nascimento', 'Juntar 4 palavras sem relação entre si', 'Acrescentar um número no final da senha antiga'], a: 2,
+          why: 'Palavras sem relação entre si deixam a senha longa e difícil de adivinhar. Nome, data e troca de letra por número estão entre os primeiros palpites de um golpista.' } ],
+      // uma senha por sistema
+      [ { q: 'Por que não se deve usar a mesma senha em vários serviços?',
+          opts: ['Porque fica mais difícil de digitar', 'Porque, se um serviço vazar, os outros também ficam expostos', 'Porque os sites bloqueiam senhas repetidas', 'Não há problema nisso'], a: 1,
+          why: 'Golpistas testam senhas vazadas em outros serviços. Uma senha diferente por serviço limita o estrago.' },
+        { q: 'Você tem uma senha diferente para cada sistema. Onde é mais seguro guardar todas?',
+          opts: ['Numa planilha na área de trabalho', 'No gerenciador de senhas aprovado pela empresa', 'Num caderno dentro da gaveta', 'Numa conversa com você mesmo no WhatsApp'], a: 1,
+          why: 'O gerenciador guarda tudo protegido, e você decora só uma senha. Planilha, caderno e conversa podem ser lidos por outras pessoas.' } ],
+      // segundo fator
+      [ { q: 'Para que serve a verificação em duas etapas?',
+          opts: ['Para trocar a senha a cada semana', 'Para que só a senha não seja suficiente para entrar na sua conta', 'Para deixar o login mais rápido', 'Para esconder o e-mail do usuário'], a: 1,
+          why: 'Mesmo que a senha vaze, quem não tem o seu segundo fator, como o código no celular, não consegue entrar.' },
+        { q: 'Um golpista descobriu a sua senha, mas você usa a verificação em duas etapas. O que acontece quando ele tenta entrar?',
+          opts: ['Ele entra, porque a senha está certa', 'Ele entra, mas só consegue ler as mensagens', 'A conta é apagada por segurança', 'Ele não entra, porque falta o segundo fator'], a: 3,
+          why: 'Só a senha não basta: falta o código que chega para você. Mesmo assim, troque a senha e avise a TI.' } ],
+      // nunca informar
+      [ { q: 'Alguém diz ser da TI e pede o código que acabou de chegar no seu celular. O que fazer?',
+          opts: ['Passar o código, porque é da TI', 'Passar só metade do código', 'Não passar o código e avisar a TI pelo canal oficial', 'Passar o código e trocar a senha depois'], a: 2,
+          why: 'O código é a segunda barreira da sua conta. Ninguém legítimo, nem a TI, precisa dele.' },
+        { q: 'Um colega esqueceu a senha e pede a sua emprestada, só por hoje. O que fazer?',
+          opts: ['Passar a senha e trocar no dia seguinte', 'Digitar a senha e deixar o colega usar', 'Não passar e orientar o colega a falar com a TI', 'Passar por mensagem e apagar logo depois'], a: 2,
+          why: 'A senha é só sua, e o que for feito com ela fica no seu nome. A TI resolve o acesso do colega.' } ]
     ]
   },
   {
@@ -246,18 +265,34 @@ var MODULES = [
     note: 'Na dúvida, não clique e não responda: confirme por outro canal, como telefone ou chat da empresa, e avise a TI.',
     video: 'phishing-e-golpes.mp4',
     questions: [
-      { q: 'O assunto do e-mail diz "URGENTE: sua conta será bloqueada hoje". O que essa pressa costuma indicar?',
-        opts: ['Que o assunto é importante e deve ser resolvido na hora', 'Uma tática de phishing para você agir sem pensar', 'Que o e-mail veio da TI', 'Que o link do e-mail é seguro'], a: 1,
-        why: 'Golpistas usam ameaças e prazos curtos para que você aja antes de desconfiar.' },
-      { q: 'Qual destes é um sinal de e-mail de phishing?',
-        opts: ['Remetente com endereço parecido com o oficial, mas com letras trocadas', 'E-mail de um colega que você conhece, sobre um assunto esperado', 'Mensagem com seu nome completo sobre um projeto em andamento', 'Aviso interno publicado no mural oficial da empresa'], a: 0,
-        why: 'Confira sempre o endereço completo do remetente: domínios com letras trocadas imitam endereços oficiais.' },
-      { q: 'O que fazer antes de clicar em um link recebido por e-mail?',
-        opts: ['Clicar rápido, antes que o link expire', 'Passar o mouse por cima e conferir o endereço real', 'Abrir em uma janela anônima', 'Confiar no texto do link'], a: 1,
-        why: 'O texto do link pode esconder outro endereço. Passar o mouse mostra o destino real; no celular, mantenha o dedo pressionado.' },
-      { q: 'Um número desconhecido escreve: "Oi, sou eu! Mudei de número. Me faz um Pix agora?" O que fazer?',
-        opts: ['Fazer o Pix, porque deve ser alguém conhecido', 'Fazer um Pix de valor baixo para testar', 'Ligar para a pessoa no número que você já tinha', 'Responder pedindo o nome completo'], a: 2,
-        why: 'Número novo, pressa e pedido de dinheiro são sinais de golpe. Confirme por outro canal antes de qualquer Pix.' }
+      // pressa
+      [ { q: 'O assunto do e-mail diz "URGENTE: sua conta será bloqueada hoje". O que essa pressa costuma indicar?',
+          opts: ['Que o assunto é importante e deve ser resolvido na hora', 'Uma tática de phishing para você agir sem pensar', 'Que o e-mail veio da TI', 'Que o link do e-mail é seguro'], a: 1,
+          why: 'Golpistas usam ameaças e prazos curtos para que você aja antes de desconfiar.' },
+        { q: 'Uma mensagem em nome do diretor pede um pagamento imediato e diz para não comentar com ninguém. O que fazer?',
+          opts: ['Pagar logo, porque é ordem do diretor', 'Responder à mensagem pedindo mais detalhes', 'Confirmar com o diretor por outro canal antes de pagar', 'Pagar e avisar o diretor pessoalmente mais tarde'], a: 2,
+          why: 'Pressa e segredo são sinais de golpe. Responder à mensagem é falar com o próprio golpista. Ligue para o diretor ou fale pessoalmente.' } ],
+      // remetente
+      [ { q: 'Qual destes é um sinal de e-mail de phishing?',
+          opts: ['Remetente com endereço parecido com o oficial, mas com letras trocadas', 'E-mail de um colega que você conhece, sobre um assunto esperado', 'Mensagem com seu nome completo sobre um projeto em andamento', 'Aviso interno publicado no mural oficial da empresa'], a: 0,
+          why: 'Confira sempre o endereço completo do remetente: domínios com letras trocadas imitam endereços oficiais.' },
+        { q: 'O e-mail aparece como "Suporte Siggo", mas o endereço é suporte@s1ggo.com.br. O que isso indica?',
+          opts: ['Que é do suporte, porque o nome está certo', 'Que é golpe, porque o endereço tem uma letra trocada', 'Que a Siggo mudou de endereço e ainda não avisou', 'Que o e-mail foi enviado pelo celular'], a: 1,
+          why: 'Qualquer um pode escolher o nome que aparece no e-mail. O que vale é o endereço inteiro, e este tem o número 1 no lugar da letra i.' } ],
+      // link
+      [ { q: 'O que fazer antes de clicar em um link recebido por e-mail?',
+          opts: ['Clicar rápido, antes que o link expire', 'Passar o mouse por cima e conferir o endereço real', 'Abrir em uma janela anônima', 'Confiar no texto do link'], a: 1,
+          why: 'O texto do link pode esconder outro endereço. Passar o mouse mostra o destino real; no celular, mantenha o dedo pressionado.' },
+        { q: 'Chegou um link no seu celular. Como ver o endereço real antes de abrir?',
+          opts: ['Ler o texto do link, que já mostra o endereço', 'Manter o dedo pressionado no link', 'Tocar duas vezes no link', 'Abrir e fechar rápido, se parecer estranho'], a: 1,
+          why: 'Com o dedo pressionado, aparece o endereço real. O texto do link pode mostrar uma coisa e levar a outra.' } ],
+      // pedido ou anexo inesperado
+      [ { q: 'Um número desconhecido escreve: "Oi, sou eu! Mudei de número. Me faz um Pix agora?" O que fazer?',
+          opts: ['Fazer o Pix, porque deve ser alguém conhecido', 'Fazer um Pix de valor baixo para testar', 'Ligar para a pessoa no número que você já tinha', 'Responder pedindo o nome completo'], a: 2,
+          why: 'Número novo, pressa e pedido de dinheiro são sinais de golpe. Confirme por outro canal antes de qualquer Pix.' },
+        { q: 'Você recebeu por e-mail um arquivo "nota_fiscal.zip" que não esperava. O que fazer?',
+          opts: ['Abrir para conferir se a nota é sua', 'Encaminhar para o financeiro abrir', 'Baixar e abrir só no celular', 'Não abrir e avisar a TI'], a: 3,
+          why: 'Arquivos .zip e .exe podem instalar programas maliciosos. Encaminhar só passa o risco para outra pessoa.' } ]
     ]
   },
   {
@@ -273,18 +308,34 @@ var MODULES = [
     note: 'Na dúvida se pode enviar um dado, pergunte antes.',
     video: 'lgpd-e-dados-sensiveis.mp4',
     questions: [
-      { q: 'Qual destes é um dado pessoal sensível?',
-        opts: ['Número de telefone', 'Endereço de e-mail', 'Resultado de exame médico', 'Nome completo'], a: 2,
-        why: 'Dados de saúde são sensíveis pela LGPD, assim como biometria, religião e opinião política. Os outros são dados pessoais, mas não sensíveis.' },
-      { q: 'Para entregar um pedido, quais dados do cliente você deve usar?',
-        opts: ['Nome, endereço e telefone', 'Nome, endereço e religião', 'Todos os que estiverem na planilha', 'CPF, foto e estado civil'], a: 0,
-        why: 'Use só o necessário para a tarefa. Quanto menos dados, menor o risco.' },
-      { q: 'Ao enviar uma planilha de clientes, o e-mail sugere duas pessoas com nomes parecidos. O que fazer?',
-        opts: ['Escolher a primeira da lista', 'Conferir de onde cada pessoa é antes de enviar', 'Enviar para as duas, por garantia', 'Enviar e corrigir depois, se precisar'], a: 1,
-        why: 'O preenchimento automático pode sugerir a pessoa errada. Confira o nome e de onde a pessoa é.' },
-      { q: 'Você percebeu que mandou dados de clientes para a pessoa errada. O que fazer?',
-        opts: ['Não contar a ninguém para evitar problemas', 'Avisar a TI imediatamente', 'Apagar o e-mail e esquecer o assunto', 'Esperar para ver se algo acontece'], a: 1,
-        why: 'Avisar cedo ajuda a limitar o dano. A TI orienta os próximos passos antes que o problema cresça.' }
+      // dado sensível
+      [ { q: 'Qual destes é um dado pessoal sensível?',
+          opts: ['Número de telefone', 'Endereço de e-mail', 'Resultado de exame médico', 'Nome completo'], a: 2,
+          why: 'Dados de saúde são sensíveis pela LGPD, assim como biometria, religião e opinião política. Os outros são dados pessoais, mas não sensíveis.' },
+        { q: 'Em qual destes grupos todos os dados são sensíveis pela LGPD?',
+          opts: ['Nome, telefone e endereço', 'Saúde, religião e biometria', 'CPF, e-mail e foto', 'Cargo, salário e data de nascimento'], a: 1,
+          why: 'Esses dados podem gerar discriminação, por isso a LGPD dá a eles uma proteção maior. Os outros grupos são de dados pessoais e também pedem cuidado.' } ],
+      // só o necessário
+      [ { q: 'Para entregar um pedido, quais dados do cliente você deve usar?',
+          opts: ['Nome, endereço e telefone', 'Nome, endereço e religião', 'Todos os que estiverem na planilha', 'CPF, foto e estado civil'], a: 0,
+          why: 'Use só o necessário para a tarefa. Quanto menos dados, menor o risco.' },
+        { q: 'Um colega pede a planilha completa de clientes, mas só precisa de nomes e telefones. O que enviar?',
+          opts: ['A planilha completa, para ele não pedir de novo', 'A planilha completa, protegida com senha', 'Só nomes e telefones, por um canal aprovado', 'Uma foto da planilha pelo WhatsApp'], a: 2,
+          why: 'Envie só os dados que a tarefa pede, por um canal aprovado. A senha protege o arquivo, mas não justifica mandar o que ele não vai usar.' } ],
+      // destinatário
+      [ { q: 'Ao enviar uma planilha de clientes, o e-mail sugere duas pessoas com nomes parecidos. O que fazer?',
+          opts: ['Escolher a primeira da lista', 'Conferir de onde cada pessoa é antes de enviar', 'Enviar para as duas, por garantia', 'Enviar e corrigir depois, se precisar'], a: 1,
+          why: 'O preenchimento automático pode sugerir a pessoa errada. Confira o nome e de onde a pessoa é.' },
+        { q: 'Você vai responder a um e-mail com dados de um cliente, e há várias pessoas em cópia. O que fazer?',
+          opts: ['Responder a todos, para ninguém ficar de fora', 'Responder a todos e pedir sigilo', 'Passar todos para cópia oculta', 'Deixar em cópia só quem precisa dos dados'], a: 3,
+          why: 'Todos em cópia recebem os dados, mesmo na cópia oculta. Antes de enviar, confira a lista e tire quem não precisa.' } ],
+      // avisar na hora
+      [ { q: 'Você percebeu que mandou dados de clientes para a pessoa errada. O que fazer?',
+          opts: ['Não contar a ninguém para evitar problemas', 'Avisar a TI imediatamente', 'Apagar o e-mail e esquecer o assunto', 'Esperar para ver se algo acontece'], a: 1,
+          why: 'Avisar cedo ajuda a limitar o dano. A TI orienta os próximos passos antes que o problema cresça.' },
+        { q: 'Por que avisar a TI na hora, mesmo quando o vazamento foi um erro seu?',
+          opts: ['Para a TI descobrir de quem foi a culpa', 'Porque, quanto antes a TI souber, menor o dano', 'Porque a TI sempre consegue apagar o que vazou', 'Porque depois do aviso você não precisa fazer mais nada'], a: 1,
+          why: 'Nem sempre dá para desfazer o envio, mas a TI pode limitar o estrago e orientar os próximos passos. Esperar só dá tempo para o problema crescer.' } ]
     ]
   },
   {
@@ -300,24 +351,40 @@ var MODULES = [
     note: 'Clicou em algo suspeito ou notou algo estranho no computador? Avise a TI na hora.',
     video: 'computador-e-wi-fi.mp4',
     questions: [
-      { q: 'Você vai se afastar da mesa por alguns minutos. O que fazer?',
-        opts: ['Deixar como está, é rápido', 'Bloquear o computador com Windows + L', 'Diminuir o brilho da tela', 'Fechar só o navegador'], a: 1,
-        why: 'Bloquear a tela impede que outras pessoas acessem seus sistemas e os dados de clientes e colegas.' },
-      { q: 'O computador avisa que há uma atualização de segurança. O que fazer?',
-        opts: ['Adiar até sobrar tempo', 'Atualizar assim que possível', 'Desativar os avisos', 'Ignorar, porque só muda o visual'], a: 1,
-        why: 'A atualização fecha falhas que golpistas podem explorar. Adiar deixa o computador exposto.' },
-      { q: 'Você achou um pen drive na recepção da empresa. O que fazer?',
-        opts: ['Conectar para descobrir de quem é', 'Conectar só no computador de casa', 'Não conectar e levar para a TI', 'Formatar e usar'], a: 2,
-        why: 'Um pen drive desconhecido pode instalar programas maliciosos. Leve para a TI verificar.' },
-      { q: 'Você precisa trabalhar em uma cafeteria. Qual conexão é a mais segura?',
-        opts: ['A rede aberta com o nome da cafeteria', 'A rede com o sinal mais forte', 'A internet compartilhada do seu celular', 'Qualquer rede, se for por pouco tempo'], a: 2,
-        why: 'Qualquer um pode criar uma rede com o nome da cafeteria. A do seu celular, com senha, só você controla.' }
+      // bloquear a tela
+      [ { q: 'Você vai se afastar da mesa por alguns minutos. O que fazer?',
+          opts: ['Deixar como está, é rápido', 'Bloquear o computador com Windows + L', 'Diminuir o brilho da tela', 'Fechar só o navegador'], a: 1,
+          why: 'Bloquear a tela impede que outras pessoas acessem seus sistemas e os dados de clientes e colegas.' },
+        { q: 'Por que bloquear a tela mesmo quando você vai sair por só dois minutos?',
+          opts: ['Porque a tela bloqueada protege o computador contra vírus', 'Porque o computador gasta menos energia', 'Porque nesse tempo alguém já pode copiar seus arquivos', 'Porque, sem bloquear, os programas se fecham'], a: 2,
+          why: 'Dois minutos bastam para alguém levar arquivos ou usar os sistemas no seu nome. Windows + L bloqueia na hora.' } ],
+      // atualizar
+      [ { q: 'O computador avisa que há uma atualização de segurança. O que fazer?',
+          opts: ['Adiar até sobrar tempo', 'Atualizar assim que possível', 'Desativar os avisos', 'Ignorar, porque só muda o visual'], a: 1,
+          why: 'A atualização fecha falhas que golpistas podem explorar. Adiar deixa o computador exposto.' },
+        { q: 'Você adiou uma atualização de segurança por duas semanas. O que acontece nesse tempo?',
+          opts: ['Nada, se o antivírus estiver ligado e atualizado', 'As falhas continuam abertas para golpistas', 'A atualização perde a validade', 'O computador para de funcionar'], a: 1,
+          why: 'A atualização fecha falhas de segurança. Enquanto você adia, elas continuam abertas, mesmo com antivírus.' } ],
+      // pen drive
+      [ { q: 'Você achou um pen drive na recepção da empresa. O que fazer?',
+          opts: ['Conectar para descobrir de quem é', 'Conectar só no computador de casa', 'Não conectar e levar para a TI', 'Formatar e usar'], a: 2,
+          why: 'Um pen drive desconhecido pode instalar programas maliciosos. Leve para a TI verificar.' },
+        { q: 'Um visitante pede para imprimir um arquivo do pen drive dele no seu computador. O que fazer?',
+          opts: ['Conectar, porque você sabe de quem é', 'Conectar e abrir só o arquivo pedido', 'Conectar no computador de um colega', 'Não conectar e pedir ajuda à TI'], a: 3,
+          why: 'O visitante pode nem saber que o pen drive tem um programa malicioso. A TI verifica com segurança.' } ],
+      // Wi-Fi público
+      [ { q: 'Você precisa trabalhar em uma cafeteria. Qual conexão é a mais segura?',
+          opts: ['A rede aberta com o nome da cafeteria', 'A rede com o sinal mais forte', 'A internet compartilhada do seu celular', 'Qualquer rede, se for por pouco tempo'], a: 2,
+          why: 'Qualquer um pode criar uma rede com o nome da cafeteria. A do seu celular, com senha, só você controla.' },
+        { q: 'No aeroporto, seu notebook encontra a rede aberta "Aeroporto Grátis". Por que desconfiar?',
+          opts: ['Porque toda rede de aeroporto é paga', 'Porque qualquer um pode criar uma rede com esse nome', 'Porque rede aberta só funciona no celular', 'Porque o sinal costuma cair no meio do uso'], a: 1,
+          why: 'O nome não prova de quem é a rede. Prefira compartilhar a internet do seu celular, com senha.' } ]
     ]
   }
 ];
 
 var $ = function (id) { return document.getElementById(id); };
-var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 1, attempts: {}, person: null, firstCompletedAt: null, saved: 'idle', sent: false };
+var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 1, attempts: {}, person: null, firstCompletedAt: null, saved: 'idle', sent: false, versoes: {} };
 // CONFIGURAÇÃO (TI): endereço que recebe o registro de conclusão (por exemplo, o URL do gatilho HTTP de um fluxo do Power Automate).
 // Deixe vazio para não enviar nada: nesse caso a pessoa copia o comprovante e envia à TI.
 var CONFIG = {
@@ -338,6 +405,7 @@ function load() {
       if (v.passed && typeof v.passed === 'object') S.passed = v.passed;
       if (v.attempts && typeof v.attempts === 'object') S.attempts = v.attempts;
       if (v.person && typeof v.person === 'object') S.person = v.person;
+      if (v.versoes && typeof v.versoes === 'object') S.versoes = v.versoes;
       if (typeof v.firstCompletedAt === 'string') S.firstCompletedAt = v.firstCompletedAt;
       // Quem concluiu na versão que enviava a cada módulo já está na planilha: não envia de novo.
       S.sent = typeof v.sent === 'boolean' ? v.sent : hasRegistro() && firstOpen() >= MODULES.length;
@@ -350,7 +418,7 @@ function load() {
   } catch (e) {}
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ passed: S.passed, attempts: S.attempts, person: S.person, firstCompletedAt: S.firstCompletedAt, sent: S.sent })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ passed: S.passed, attempts: S.attempts, person: S.person, firstCompletedAt: S.firstCompletedAt, sent: S.sent, versoes: S.versoes })); } catch (e) {}
 }
 function shuffle(a) {
   var r = a.slice();
@@ -436,12 +504,21 @@ function renderVideo() {
   toq.addEventListener('click', function () { S.step = 'quiz'; startQuiz(); window.scrollTo(0, 0); });
   $('back').addEventListener('click', function () { S.step = 'material'; renderStep(); });
 }
+// Sorteia uma versão de cada tema. Quem reprova recebe, na tentativa seguinte, as versões que não caíram.
+function sortear() {
+  var temas = MODULES[S.m].questions, antes = S.versoes[S.m] || [];
+  S.versoes[S.m] = temas.map(function (t, k) {
+    var i = Math.floor(Math.random() * t.length);
+    return i === antes[k] ? (i + 1) % t.length : i;
+  });
+  save();
+  return temas.map(function (t, k) { return t[S.versoes[S.m][k]]; });
+}
 function startQuiz() {
-  var m = MODULES[S.m];
   S.step = 'quiz';
   S.run = {
     i: 0, score: 0, miss: [], locked: false,
-    qs: shuffle(m.questions).map(function (q) {
+    qs: shuffle(sortear()).map(function (q) {
       return { q: q.q, why: q.why, opts: shuffle(q.opts.map(function (t, k) { return { t: t, ok: k === q.a }; })) };
     })
   };
@@ -510,7 +587,7 @@ function renderResult() {
     '<div class="track" aria-hidden="true"><div class="fill" style="width:' + pct + '%"></div><div class="mark"></div><span class="lbl">mínimo 70%</span></div>' +
     '<p>' + (passed
       ? 'Você atingiu a nota mínima de 70% em ' + MODULES[S.m].title + '.' + (isLast ? ' Falta só ver a conclusão.' : ' O próximo módulo está liberado.')
-      : 'A nota mínima é 70% (' + need + ' de ' + n + ' acertos). Releia o material' + (MODULES[S.m].video ? ', reveja o vídeo' : '') + ' e refaça as perguntas para liberar o próximo módulo.') + '</p>' +
+      : 'A nota mínima é 70% (' + need + ' de ' + n + ' acertos). Releia o material' + (MODULES[S.m].video ? ', reveja o vídeo' : '') + ' e responda a outras perguntas para liberar o próximo módulo.') + '</p>' +
     '<div class="review" id="review"></div><div class="actions"><button class="btn" id="act" type="button"></button></div>';
   $('panel').innerHTML = html;
   var rv = $('review');
