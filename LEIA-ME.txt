@@ -57,4 +57,4 @@ Observações:
 MANUTENÇÃO
 - Trocar um vídeo: substitua o arquivo mantendo o mesmo nome.
 - Pedir que todos refaçam o treinamento: troque o final do valor de KEY no index.html (por exemplo, de v3 para v4). O progresso salvo nos navegadores é ignorado e a planilha não muda.
-- Alterar textos e perguntas: edite o bloco MODULES dentro do index.html. Cada módulo tem 4 temas, e cada tema tem 2 versões da pergunta. A cada tentativa o site sorteia uma versão de cada tema, e quem reprova recebe as outras. A nota mínima está em PASS_RATE (0.7 = 70%).
+- Alterar textos e perguntas: edite o bloco MODULES dentro do index.html. Cada módulo tem 4 temas, e cada tema tem 3 versões da pergunta. A cada tentativa o site sorteia uma versão de cada tema, entre as que a pessoa ainda não viu. Ela responde 4 perguntas por tentativa. A nota mínima está em PASS_RATE (0.7 = 70%).
