@@ -317,7 +317,7 @@ var MODULES = [
 ];
 
 var $ = function (id) { return document.getElementById(id); };
-var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 1, attempts: {}, person: null, firstCompletedAt: null, saved: 'idle' };
+var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 1, attempts: {}, person: null, firstCompletedAt: null, saved: 'idle', sent: false };
 // CONFIGURAÇÃO (TI): endereço que recebe o registro de conclusão (por exemplo, o URL do gatilho HTTP de um fluxo do Power Automate).
 // Deixe vazio para não enviar nada: nesse caso a pessoa copia o comprovante e envia à TI.
 var CONFIG = {
@@ -339,6 +339,9 @@ function load() {
       if (v.attempts && typeof v.attempts === 'object') S.attempts = v.attempts;
       if (v.person && typeof v.person === 'object') S.person = v.person;
       if (typeof v.firstCompletedAt === 'string') S.firstCompletedAt = v.firstCompletedAt;
+      // Quem concluiu na versão que enviava a cada módulo já está na planilha: não envia de novo.
+      S.sent = typeof v.sent === 'boolean' ? v.sent : hasRegistro() && firstOpen() >= MODULES.length;
+      if (S.sent) S.saved = 'ok';
     }
     if (!S.person) {
       var o = JSON.parse(localStorage.getItem(OLD_KEY) || '{}');
@@ -347,7 +350,7 @@ function load() {
   } catch (e) {}
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ passed: S.passed, attempts: S.attempts, person: S.person, firstCompletedAt: S.firstCompletedAt })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ passed: S.passed, attempts: S.attempts, person: S.person, firstCompletedAt: S.firstCompletedAt, sent: S.sent })); } catch (e) {}
 }
 function shuffle(a) {
   var r = a.slice();
@@ -576,19 +579,21 @@ function googleBody(d) {
   put('enviadoEm', d.updatedAt);
   return p;
 }
+// Um treinamento, uma linha: envia uma única vez, quando todos os módulos estão concluídos.
 function persist() {
-  if (!S.person) return;
+  if (!S.person || S.sent || firstOpen() < MODULES.length) return;
   if (!hasRegistro()) { S.saved = 'off'; updateStatus(); return; }
   S.saved = 'pending'; updateStatus();
-  var data = recordData();
+  var data = recordData(), treino = S.passed;
   chain = chain.then(function () {
+    if (S.sent || S.passed !== treino) return;
     var jobs = [];
     // text/plain + no-cors evita a verificação prévia (CORS); o navegador não consegue ler a resposta.
     if (CONFIG.registroUrl) jobs.push(fetch(CONFIG.registroUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(data) }));
     if (CONFIG.googleForm && CONFIG.googleForm.url) jobs.push(fetch(CONFIG.googleForm.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: googleBody(data) }));
     return Promise.all(jobs);
-  }).then(function () { S.saved = 'ok'; updateStatus(); })
-    .catch(function () { S.saved = 'fail'; updateStatus(); });
+  }).then(function () { if (S.passed !== treino) return; S.sent = true; S.saved = 'ok'; save(); updateStatus(); })
+    .catch(function () { if (S.passed !== treino) return; S.saved = 'fail'; updateStatus(); });
 }
 function renderFinal() {
   var html = '<tr><th>Módulo</th><th>Acertos</th></tr>';
@@ -603,7 +608,7 @@ function renderFinal() {
 }
 function renderHomeNote() {
   $('regnote').textContent = hasRegistro()
-    ? 'Seu registro é enviado automaticamente ao concluir cada módulo.'
+    ? 'Seu registro é enviado automaticamente quando você concluir o treinamento.'
     : 'Seu progresso fica salvo só neste navegador.';
 }
 function renderHome() {
@@ -614,7 +619,7 @@ function renderHome() {
   renderHomeNote();
   showView('home');
 }
-function reset() { S.passed = {}; S.attempts = {}; S.saved = 'idle'; save(); renderHome(); }
+function reset() { S.passed = {}; S.attempts = {}; S.saved = 'idle'; S.sent = false; save(); renderHome(); }
 function validate() {
   var n = $('f-name').value.trim(), e = $('f-email').value.trim(), ok = true;
   $('e-name').textContent = ''; $('e-email').textContent = '';
@@ -647,6 +652,9 @@ $('copy').addEventListener('click', function () {
 load();
 if (S.person && firstOpen() >= MODULES.length) renderFinal(); else renderHome();
 renderHomeNote();
+// Se o envio falhou (sem internet, por exemplo), tenta de novo ao abrir a página ou quando a conexão volta.
+persist();
+window.addEventListener('online', persist);
 </script>
 </body>
 </html>
