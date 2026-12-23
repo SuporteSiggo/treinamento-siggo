@@ -323,10 +323,10 @@ var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 
 var CONFIG = {
   registroUrl: '',
   // Google Forms (opcional): cole a URL do formulário terminando em /formResponse e o código "entry.NNN" de cada pergunta.
-  // m4 vazio: enquanto o formulário não tiver a pergunta "Módulo 4", o resultado vai junto no campo do Módulo 3.
+  // enviadoEm vazio: a planilha já grava a data e a hora de cada resposta.
   googleForm: {
     url: 'https://docs.google.com/forms/d/e/1FAIpQLSdY96zk0DreER0WgGkDhRfgkRj8O113PX2m3v7pilgxrMGqMA/formResponse',
-    fields: { name: 'entry.1849257531', email: 'entry.39922277', m1: 'entry.2026674375', m2: 'entry.1068302242', m3: 'entry.1433650533', m4: '', tentativas: 'entry.2025298095', situacao: 'entry.1381028427', enviadoEm: 'entry.1509540312' }
+    fields: { name: 'entry.1849257531', email: 'entry.39922277', m1: 'entry.2026674375', m2: 'entry.1068302242', m3: 'entry.1433650533', m4: 'entry.1509540312', tentativas: 'entry.2025298095', situacao: 'entry.1381028427', enviadoEm: '' }
   }
 };
 function hasRegistro() { return !!(CONFIG.registroUrl || (CONFIG.googleForm && CONFIG.googleForm.url)); }
