@@ -3,14 +3,14 @@ Pacote para publicar no domínio da Siggo
 
 CONTEÚDO
 - index.html: a página do treinamento (4 módulos, cada um com material, vídeo e perguntas; nota mínima de 70% por módulo).
-- media/: os quatro vídeos, sem som e com cerca de 1 minuto cada:
+- Os quatro vídeos, sem som e com cerca de 1 minuto cada, ficam na mesma pasta do index.html:
   - Módulo 1: senhas-e-2-fatores.mp4
   - Módulo 2: phishing-e-golpes.mp4
   - Módulo 3: lgpd-e-dados-sensiveis.mp4
   - Módulo 4: computador-e-wi-fi.mp4
 
 COMO PUBLICAR
-1. Copie a pasta inteira (index.html e a pasta media) para um servidor web da Siggo: IIS, Nginx, Apache, Azure Static Web Apps ou qualquer hospedagem de sites estáticos.
+1. Copie todos os arquivos (index.html e os quatro vídeos) para um servidor web da Siggo: IIS, Nginx, Apache, Azure Static Web Apps ou qualquer hospedagem de sites estáticos.
 2. Aponte o endereço desejado (por exemplo, treinamento.seudominio.com.br) para essa pasta. Use HTTPS.
 3. Confirme que o servidor entrega arquivos .mp4 (tipo video/mp4). Não é preciso banco de dados nem programa no servidor.
 4. Abra o endereço e teste: preencha nome e e-mail, assista ao primeiro vídeo até o fim e responda às perguntas.
@@ -55,6 +55,6 @@ Observações:
 - O navegador não confirma o recebimento. Faça o teste de ponta a ponta antes de divulgar.
 
 MANUTENÇÃO
-- Trocar um vídeo: substitua o arquivo na pasta media mantendo o mesmo nome.
+- Trocar um vídeo: substitua o arquivo mantendo o mesmo nome.
 - Pedir que todos refaçam o treinamento: troque o final do valor de KEY no index.html (por exemplo, de v3 para v4). O progresso salvo nos navegadores é ignorado e a planilha não muda.
 - Alterar textos e perguntas: edite o bloco MODULES dentro do index.html. A nota mínima está em PASS_RATE (0.7 = 70%).
