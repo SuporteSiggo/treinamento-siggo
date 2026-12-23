@@ -23,12 +23,12 @@ Para o registro ser enviado sozinho, abra o index.html em um editor de texto, pr
 Exemplo com Power Automate:
 1. Crie um fluxo com o gatilho "Quando uma solicitação HTTP é recebida" e copie o URL gerado.
 2. O navegador envia o corpo como texto simples. No fluxo, leia os dados com json(triggerBody()).
-3. Grave os campos em uma lista do SharePoint ou em uma planilha do Excel. Use o e-mail como chave, para atualizar a linha da mesma pessoa a cada módulo.
+3. Grave os campos em uma lista do SharePoint ou em uma planilha do Excel. O site envia uma vez por treinamento, quando a pessoa conclui todos os módulos.
 
 Campos enviados (JSON):
 - name, email: nome e e-mail digitados
 - startedAt: início do treinamento
-- firstCompletedAt: data da primeira conclusão (vazio até concluir os 4 módulos)
+- firstCompletedAt: data da primeira conclusão
 - updatedAt: data do envio
 - modules: m1, m2, m3 e m4, cada um com score (acertos), total e at (data)
 - attempts: quantas vezes a pessoa respondeu cada módulo
@@ -50,7 +50,7 @@ REGISTRO NO GOOGLE FORMS (PLANILHA AUTOMÁTICA)
 6. Suba o index.html no GitHub e teste com um e-mail seu. A linha aparece na planilha em alguns segundos.
 Observações:
 - Se apagar uma pergunta do formulário e criar outra no lugar, o código muda. Pegue o código novo (passos 3 e 4) e troque em fields. Mudar só o título não muda o código.
-- Cada módulo concluído gera uma nova linha. A linha mais recente de cada e-mail é a situação atual. Filtre pela coluna Situação = "Concluído" para ver quem terminou.
+- Cada treinamento concluído gera uma linha. Quem começa e não termina não aparece. Se a pessoa refizer o treinamento, entra outra linha.
 - O formulário não pode exigir login nem limitar a uma resposta, senão o envio do site é recusado.
 - O navegador não confirma o recebimento. Faça o teste de ponta a ponta antes de divulgar.
 
