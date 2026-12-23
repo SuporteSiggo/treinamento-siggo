@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-/* Layout: one centered column. A three-module stepper on top; each module runs material, video, questions. */
+/* Layout: one centered column. A four-module stepper on top; each module runs material, video, questions. */
 :root {
   --bg: #F3F6FA;
   --surface: #FFFFFF;
@@ -60,7 +60,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .stepper { display: flex; gap: 10px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
-.st { flex: 1 1 200px; display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; min-width: 0; }
+.st { flex: 1 1 170px; display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; min-width: 0; }
 .st .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; border: 2px solid var(--line); color: var(--muted); }
 .st b { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .st small { display: block; font-size: 13px; color: var(--muted); }
@@ -138,6 +138,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tablewrap .sum { min-width: 560px; }
 .regstatus { font-size: 15px; font-weight: 500; }
 h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
+@media (max-width: 480px) { .st { padding: 10px; gap: 8px; } .st small { white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -153,9 +154,9 @@ h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
 
   <section id="home" class="card" hidden>
     <h1>Segurança da informação, na prática</h1>
-    <p class="muted">Três módulos curtos. Em cada um você lê o material, assiste ao vídeo e responde às perguntas.</p>
+    <p class="muted">Quatro módulos curtos. Em cada um você lê o material, assiste ao vídeo e responde às perguntas.</p>
     <ul class="facts">
-      <li><b>3</b><span>módulos em sequência</span></li>
+      <li><b>4</b><span>módulos em sequência</span></li>
       <li><b>4</b><span>perguntas por módulo</span></li>
       <li><b>70%</b><span>de acertos para avançar</span></li>
     </ul>
@@ -184,7 +185,7 @@ h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
 
   <section id="final" class="card" hidden>
     <span class="status pass">Treinamento concluído</span>
-    <h1>Você passou pelos três módulos</h1>
+    <h1>Você passou pelos quatro módulos</h1>
     <p>Você atingiu a nota mínima de 70% em todos os módulos. Leve esses hábitos para o dia a dia e avise a TI sempre que desconfiar de algo.</p>
     <table class="sum" id="sum"></table>
     <p class="regstatus" id="regstatus" aria-live="polite"></p>
@@ -202,46 +203,48 @@ h3.sub { margin: 0; font-size: 18px; color: var(--brand); }
 
 <script>
 var PASS_RATE = 0.7; // nota mínima de cada módulo (70%)
-var KEY = 'siggo-seguranca-v2';
+var KEY = 'siggo-seguranca-v3';
+var OLD_KEY = 'siggo-seguranca-v2'; // versão anterior (3 módulos): só o nome e o e-mail são reaproveitados
 var MODULES = [
   {
-    title: 'Senhas fortes',
+    title: 'Senhas e 2\u00a0fatores',
     blurb: 'Sua senha é a chave de tudo o que você acessa no trabalho. Quatro hábitos deixam essa chave difícil de copiar.',
     points: [
-      { h: 'Completa', p: '12 ou mais caracteres, com maiúsculas, minúsculas, números e símbolos. Exemplo ilustrativo: Cafe-Chuva-Violao-Nuvem#7. Não use essa.' },
-      { h: 'Única', p: 'Uma senha diferente para cada serviço. Nunca reutilize.' },
-      { h: 'Gerenciador', p: 'Gere e guarde as senhas num gerenciador aprovado pela empresa.' },
-      { h: 'Dois fatores', p: 'Ative a verificação em duas etapas sempre que existir.' }
+      { h: 'Longa', p: 'Junte 4 palavras sem relação entre si, como girafa-tijolo-neve-trilho. Crie a sua, não use o exemplo. Se o sistema exigir, inclua maiúscula, número e símbolo.' },
+      { h: 'Única', p: 'Uma senha diferente para cada sistema. Se uma vazar, as outras seguem seguras.' },
+      { h: 'Gerenciador', p: 'Gere e guarde as senhas num gerenciador aprovado pela empresa. Você decora só uma.' },
+      { h: '2 fatores', p: 'Ative a verificação em duas etapas sempre que existir. Se descobrirem a senha, o código ainda barra a entrada.' }
     ],
-    note: 'Nunca compartilhe sua senha com ninguém, nem com colegas ou com a TI.',
-    video: 'media/senhas-fortes.mp4',
+    note: 'Nunca informe sua senha nem o código de verificação, nem para quem diz que é da TI.',
+    video: 'senhas-e-2-fatores.mp4',
     questions: [
       { q: 'Qual destas senhas é a mais forte?',
-        opts: ['123456', 'siggo2026', 'Livro-Ponte-Sol-Rio#58', 'Maria15031990'], a: 2,
-        why: 'Ela é longa e mistura maiúsculas, minúsculas, número e símbolo, sem relação com dados pessoais.' },
+        opts: ['123456', 'siggo2026', 'Livro-Ponte-Garfo-Neve#58', 'Maria15031990'], a: 2,
+        why: 'Ela é longa, junta palavras sem relação entre si e não usa dados pessoais.' },
       { q: 'Por que não se deve usar a mesma senha em vários serviços?',
         opts: ['Porque fica mais difícil de digitar', 'Porque, se um serviço vazar, os outros também ficam expostos', 'Porque os sites bloqueiam senhas repetidas', 'Não há problema nisso'], a: 1,
         why: 'Golpistas testam senhas vazadas em outros serviços. Uma senha diferente por serviço limita o estrago.' },
       { q: 'Para que serve a verificação em duas etapas?',
         opts: ['Para trocar a senha a cada semana', 'Para que só a senha não seja suficiente para entrar na sua conta', 'Para deixar o login mais rápido', 'Para esconder o e-mail do usuário'], a: 1,
         why: 'Mesmo que a senha vaze, quem não tem o seu segundo fator, como o código no celular, não consegue entrar.' },
-      { q: 'Alguém liga dizendo ser da TI e pede sua senha para resolver algo urgente. O que fazer?',
-        opts: ['Passar a senha, porque é da TI', 'Passar só metade da senha', 'Não passar a senha e avisar a TI pelo canal oficial', 'Passar e trocar a senha depois'], a: 2,
-        why: 'Ninguém legítimo, nem a TI, precisa saber a sua senha. Pedidos assim são um sinal clássico de golpe.' }
+      { q: 'Alguém diz ser da TI e pede o código que acabou de chegar no seu celular. O que fazer?',
+        opts: ['Passar o código, porque é da TI', 'Passar só metade do código', 'Não passar o código e avisar a TI pelo canal oficial', 'Passar o código e trocar a senha depois'], a: 2,
+        why: 'O código é a segunda barreira da sua conta. Ninguém legítimo, nem a TI, precisa dele.' }
     ]
   },
   {
-    title: 'Phishing',
-    blurb: 'Phishing é a mensagem falsa que imita uma empresa ou pessoa conhecida para roubar dados. Cinco sinais ajudam a reconhecer.',
+    title: 'Phishing e golpes',
+    blurb: 'Phishing é a mensagem falsa que imita uma empresa ou pessoa conhecida para roubar dados ou dinheiro. Estes sinais ajudam a reconhecer.',
     points: [
-      { h: 'Remetente estranho', p: 'Endereço diferente do oficial ou com letras trocadas.' },
-      { h: 'Urgência ou ameaça', p: 'Pressa e medo para você agir sem pensar.' },
-      { h: 'Texto descuidado', p: 'Erros de português e saudação genérica.' },
-      { h: 'Pedido de dados', p: 'Senha, código ou cartão não se pedem por e-mail.' },
-      { h: 'Anexo inesperado', p: 'Fatura ou nota que você não esperava.' }
+      { h: 'Remetente estranho', p: 'Leia o endereço inteiro. Uma troca pequena, como s1ggo no lugar de siggo, já indica golpe.' },
+      { h: 'Pressa', p: 'Prazo curto e ameaça servem para você agir sem pensar.' },
+      { h: 'Link diferente', p: 'Passe o mouse e leia o endereço antes de clicar. No celular, mantenha o dedo pressionado.' },
+      { h: 'Pedido de senha ou Pix', p: 'Senha, código e dados de cartão não se pedem por mensagem. Desconfie também de Pix com urgência.' },
+      { h: 'Anexo inesperado', p: 'Não abra arquivos .exe, .zip ou documentos que pedem para ativar macros.' },
+      { h: 'No celular é igual', p: 'Número novo pedindo Pix? Ligue para a pessoa antes.' }
     ],
-    note: 'Na dúvida, não clique e não responda: confirme por outro canal, como telefone ou chat da empresa.',
-    video: 'media/phishing.mp4',
+    note: 'Na dúvida, não clique e não responda: confirme por outro canal, como telefone ou chat da empresa, e avise a TI.',
+    video: 'phishing-e-golpes.mp4',
     questions: [
       { q: 'O assunto do e-mail diz "URGENTE: sua conta será bloqueada hoje". O que essa pressa costuma indicar?',
         opts: ['Que o assunto é importante e deve ser resolvido na hora', 'Uma tática de phishing para você agir sem pensar', 'Que o e-mail veio da TI', 'Que o link do e-mail é seguro'], a: 1,
@@ -249,40 +252,66 @@ var MODULES = [
       { q: 'Qual destes é um sinal de e-mail de phishing?',
         opts: ['Remetente com endereço parecido com o oficial, mas com letras trocadas', 'E-mail de um colega que você conhece, sobre um assunto esperado', 'Mensagem com seu nome completo sobre um projeto em andamento', 'Aviso interno publicado no mural oficial da empresa'], a: 0,
         why: 'Confira sempre o endereço completo do remetente: domínios com letras trocadas imitam endereços oficiais.' },
-      { q: 'Qual destes pedidos por e-mail deve ser tratado como golpe?',
-        opts: ['Confirmar sua senha e o código de verificação', 'Avisar que a reunião mudou de sala', 'Enviar o relatório que você pediu a um colega', 'Compartilhar a ata da reunião de ontem'], a: 0,
-        why: 'Nenhuma empresa séria pede senha, código ou dados de cartão por e-mail.' },
-      { q: 'Na dúvida sobre um e-mail suspeito, o mais seguro é:',
-        opts: ['Responder perguntando se é verdade', 'Clicar no link só para conferir', 'Não clicar nem responder, confirmar por outro canal e avisar a TI', 'Encaminhar para os colegas darem opinião'], a: 2,
-        why: 'Confirmar por outro canal e avisar a TI evita o clique e ajuda a proteger os demais colegas.' }
-    ]
-  },
-  {
-    title: 'Links, dados e incidentes',
-    blurb: 'Links e anexos são a porta de entrada mais comum. Cuidar dos dados e avisar cedo fecha o ciclo.',
-    points: [
-      { h: 'Links: passe o mouse', p: 'Sem clicar, veja o endereço real na barra do navegador. No celular, mantenha o dedo pressionado.' },
-      { h: 'Links: confira o endereço', p: 'Procure letras trocadas, domínios estranhos e links encurtados.' },
-      { h: 'Anexos: desconfie', p: 'Não abra arquivos .exe, .zip ou documentos que pedem para ativar macros.' },
-      { h: 'Dados: bloqueie a tela', p: 'Ao sair da mesa, bloqueie o computador.' },
-      { h: 'Dados: só o necessário', p: 'Envie dados só a quem precisa, por canais aprovados. A LGPD protege os dados de clientes e colegas.' },
-      { h: 'Incidente: pare e avise', p: 'Não clique nem responda, registre a mensagem e avise a TI pelo canal oficial. Avisar cedo limita o dano, mesmo que você já tenha clicado.' }
-    ],
-    note: 'Recebeu algo inesperado? Confirme com quem enviou, por outro canal, antes de abrir.',
-    video: 'media/links-anexos-dados.mp4',
-    questions: [
       { q: 'O que fazer antes de clicar em um link recebido por e-mail?',
         opts: ['Clicar rápido, antes que o link expire', 'Passar o mouse por cima e conferir o endereço real', 'Abrir em uma janela anônima', 'Confiar no texto do link'], a: 1,
         why: 'O texto do link pode esconder outro endereço. Passar o mouse mostra o destino real; no celular, mantenha o dedo pressionado.' },
-      { q: 'Você recebeu um anexo .zip inesperado. O que é mais seguro fazer?',
-        opts: ['Abrir para ver o que é', 'Salvar no computador para abrir depois', 'Não abrir e confirmar com quem enviou, por outro canal', 'Encaminhar para a TI sem avisar ninguém'], a: 2,
-        why: 'Anexos inesperados, como .zip, .exe ou documentos que pedem macros, podem instalar programas maliciosos.' },
-      { q: 'Você vai se afastar da mesa por alguns minutos. O que fazer?',
-        opts: ['Deixar como está, é rápido', 'Bloquear o computador', 'Diminuir o brilho da tela', 'Fechar só o navegador'], a: 1,
-        why: 'Bloquear a tela impede que outras pessoas acessem seus sistemas e os dados de clientes e colegas.' },
-      { q: 'Você clicou sem querer em um link suspeito. O que fazer?',
+      { q: 'Um número desconhecido escreve: "Oi, sou eu! Mudei de número. Me faz um Pix agora?" O que fazer?',
+        opts: ['Fazer o Pix, porque deve ser alguém conhecido', 'Fazer um Pix de valor baixo para testar', 'Ligar para a pessoa no número que você já tinha', 'Responder pedindo o nome completo'], a: 2,
+        why: 'Número novo, pressa e pedido de dinheiro são sinais de golpe. Confirme por outro canal antes de qualquer Pix.' }
+    ]
+  },
+  {
+    title: 'LGPD e dados sensíveis',
+    blurb: 'Dado pessoal é tudo que identifica ou pode identificar alguém. A LGPD protege esses dados, e cuidar deles faz parte do trabalho de todos.',
+    points: [
+      { h: 'Dado pessoal', p: 'Nome, CPF, e-mail, telefone, endereço e foto são exemplos.' },
+      { h: 'Dado sensível', p: 'Saúde, biometria, religião, opinião política, raça ou etnia e sindicato. Pode gerar discriminação e pede cuidado redobrado.' },
+      { h: 'Só o necessário', p: 'Peça, guarde e envie só os dados de que a tarefa precisa, por canais aprovados.' },
+      { h: 'Destinatário certo', p: 'Só o nome não basta: antes de enviar, veja de onde a pessoa é.' },
+      { h: 'Vazou? Avise na hora', p: 'Quanto antes a TI souber, menor o dano, mesmo que o erro tenha sido seu.' }
+    ],
+    note: 'Na dúvida se pode enviar um dado, pergunte antes.',
+    video: 'lgpd-e-dados-sensiveis.mp4',
+    questions: [
+      { q: 'Qual destes é um dado pessoal sensível?',
+        opts: ['Número de telefone', 'Endereço de e-mail', 'Resultado de exame médico', 'Nome completo'], a: 2,
+        why: 'Dados de saúde são sensíveis pela LGPD, assim como biometria, religião e opinião política. Os outros são dados pessoais, mas não sensíveis.' },
+      { q: 'Para entregar um pedido, quais dados do cliente você deve usar?',
+        opts: ['Nome, endereço e telefone', 'Nome, endereço e religião', 'Todos os que estiverem na planilha', 'CPF, foto e estado civil'], a: 0,
+        why: 'Use só o necessário para a tarefa. Quanto menos dados, menor o risco.' },
+      { q: 'Ao enviar uma planilha de clientes, o e-mail sugere duas pessoas com nomes parecidos. O que fazer?',
+        opts: ['Escolher a primeira da lista', 'Conferir de onde cada pessoa é antes de enviar', 'Enviar para as duas, por garantia', 'Enviar e corrigir depois, se precisar'], a: 1,
+        why: 'O preenchimento automático pode sugerir a pessoa errada. Confira o nome e de onde a pessoa é.' },
+      { q: 'Você percebeu que mandou dados de clientes para a pessoa errada. O que fazer?',
         opts: ['Não contar a ninguém para evitar problemas', 'Avisar a TI imediatamente', 'Apagar o e-mail e esquecer o assunto', 'Esperar para ver se algo acontece'], a: 1,
         why: 'Avisar cedo ajuda a limitar o dano. A TI orienta os próximos passos antes que o problema cresça.' }
+    ]
+  },
+  {
+    title: 'Computador e Wi-Fi',
+    blurb: 'Seu computador abre os sistemas e os arquivos da empresa. Estes cuidados valem na empresa e fora dela.',
+    points: [
+      { h: 'Bloqueie a tela', p: 'Saiu da mesa? Aperte Windows + L. Dois minutos bastam para alguém levar os seus arquivos.' },
+      { h: 'Atualize sem adiar', p: 'A atualização fecha falhas de segurança.' },
+      { h: 'Pen drive desconhecido', p: 'Achou um? Não conecte. Leve para a TI.' },
+      { h: 'Wi-Fi público', p: 'Qualquer um pode criar uma rede com o mesmo nome da verdadeira.' },
+      { h: 'Rede do celular', p: 'Fora da empresa, compartilhe a internet do seu próprio aparelho, com senha.' }
+    ],
+    note: 'Clicou em algo suspeito ou notou algo estranho no computador? Avise a TI na hora.',
+    video: 'computador-e-wi-fi.mp4',
+    questions: [
+      { q: 'Você vai se afastar da mesa por alguns minutos. O que fazer?',
+        opts: ['Deixar como está, é rápido', 'Bloquear o computador com Windows + L', 'Diminuir o brilho da tela', 'Fechar só o navegador'], a: 1,
+        why: 'Bloquear a tela impede que outras pessoas acessem seus sistemas e os dados de clientes e colegas.' },
+      { q: 'O computador avisa que há uma atualização de segurança. O que fazer?',
+        opts: ['Adiar até sobrar tempo', 'Atualizar assim que possível', 'Desativar os avisos', 'Ignorar, porque só muda o visual'], a: 1,
+        why: 'A atualização fecha falhas que golpistas podem explorar. Adiar deixa o computador exposto.' },
+      { q: 'Você achou um pen drive na recepção da empresa. O que fazer?',
+        opts: ['Conectar para descobrir de quem é', 'Conectar só no computador de casa', 'Não conectar e levar para a TI', 'Formatar e usar'], a: 2,
+        why: 'Um pen drive desconhecido pode instalar programas maliciosos. Leve para a TI verificar.' },
+      { q: 'Você precisa trabalhar em uma cafeteria. Qual conexão é a mais segura?',
+        opts: ['A rede aberta com o nome da cafeteria', 'A rede com o sinal mais forte', 'A internet compartilhada do seu celular', 'Qualquer rede, se for por pouco tempo'], a: 2,
+        why: 'Qualquer um pode criar uma rede com o nome da cafeteria. A do seu celular, com senha, só você controla.' }
     ]
   }
 ];
@@ -294,9 +323,10 @@ var S = { view: 'home', m: 0, step: 'material', run: null, passed: {}, attempt: 
 var CONFIG = {
   registroUrl: '',
   // Google Forms (opcional): cole a URL do formulário terminando em /formResponse e o código "entry.NNN" de cada pergunta.
+  // m4 vazio: enquanto o formulário não tiver a pergunta "Módulo 4", o resultado vai junto no campo do Módulo 3.
   googleForm: {
     url: 'https://docs.google.com/forms/d/e/1FAIpQLSdY96zk0DreER0WgGkDhRfgkRj8O113PX2m3v7pilgxrMGqMA/formResponse',
-    fields: { name: 'entry.1849257531', email: 'entry.39922277', m1: 'entry.2026674375', m2: 'entry.1068302242', m3: 'entry.1433650533', tentativas: 'entry.2025298095', situacao: 'entry.1381028427', enviadoEm: 'entry.1509540312' }
+    fields: { name: 'entry.1849257531', email: 'entry.39922277', m1: 'entry.2026674375', m2: 'entry.1068302242', m3: 'entry.1433650533', m4: '', tentativas: 'entry.2025298095', situacao: 'entry.1381028427', enviadoEm: 'entry.1509540312' }
   }
 };
 function hasRegistro() { return !!(CONFIG.registroUrl || (CONFIG.googleForm && CONFIG.googleForm.url)); }
@@ -309,6 +339,10 @@ function load() {
       if (v.attempts && typeof v.attempts === 'object') S.attempts = v.attempts;
       if (v.person && typeof v.person === 'object') S.person = v.person;
       if (typeof v.firstCompletedAt === 'string') S.firstCompletedAt = v.firstCompletedAt;
+    }
+    if (!S.person) {
+      var o = JSON.parse(localStorage.getItem(OLD_KEY) || '{}');
+      if (o && o.person && o.person.name && o.person.email) S.person = { name: o.person.name, email: o.person.email };
     }
   } catch (e) {}
 }
@@ -379,8 +413,8 @@ function renderMaterial() {
 function renderVideo() {
   var m = MODULES[S.m], p = $('panel');
   p.innerHTML = '<h2>Vídeo: ' + m.title + '</h2>' +
-    '<video class="vid" id="vid" controls playsinline preload="metadata" src="' + m.video + '"></video>' +
-    '<p class="hint" id="vhint">Assista até o final para liberar as perguntas.</p>' +
+    '<video class="vid" id="vid" controls playsinline preload="metadata" src="' + m.video + '#t=0.001"></video>' +
+    '<p class="hint" id="vhint">Vídeo sem som, com cerca de 1 minuto. Assista até o final para liberar as perguntas.</p>' +
     '<div class="actions"><button class="btn" id="toq" type="button" disabled>Ir para as perguntas</button><button class="btn ghost" id="back" type="button">Voltar ao material</button></div>';
   var v = $('vid'), toq = $('toq');
   function unlock(msg) { toq.disabled = false; $('vhint').textContent = msg; toq.focus(); }
@@ -534,7 +568,9 @@ function googleBody(d) {
   var sc = function (m) { return m ? m.score + ' de ' + m.total : ''; };
   var done = Object.keys(d.modules).length;
   put('name', d.name); put('email', d.email);
-  put('m1', sc(d.modules.m1)); put('m2', sc(d.modules.m2)); put('m3', sc(d.modules.m3));
+  var m3 = sc(d.modules.m3), m4 = sc(d.modules.m4);
+  if (m4 && !f.m4) m3 += ' | Módulo 4: ' + m4;
+  put('m1', sc(d.modules.m1)); put('m2', sc(d.modules.m2)); put('m3', m3); put('m4', m4);
   put('tentativas', Object.keys(d.attempts || {}).map(function (k) { return d.attempts[k]; }).join(' / '));
   put('situacao', done >= MODULES.length ? 'Concluído' : done + ' de ' + MODULES.length + ' módulos');
   put('enviadoEm', d.updatedAt);
