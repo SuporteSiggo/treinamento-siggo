@@ -40,16 +40,16 @@ Observações:
 - Não testado com o fluxo de vocês: faça um teste de ponta a ponta antes de divulgar.
 
 REGISTRO NO GOOGLE FORMS (PLANILHA AUTOMÁTICA)
-1. Em forms.google.com, crie um formulário com 9 perguntas de "Resposta curta", nesta ordem: Nome, E-mail, Módulo 1, Módulo 2, Módulo 3, Módulo 4, Tentativas, Situação, Enviado em.
+1. Em forms.google.com, crie um formulário com 8 perguntas de "Resposta curta", nesta ordem: Nome, E-mail, Módulo 1, Módulo 2, Módulo 3, Módulo 4, Tentativas, Situação. A data e a hora entram sozinhas na planilha, na coluna "Carimbo de data/hora".
 2. Na aba "Respostas", clique em "Vincular ao Planilhas" para criar a planilha.
 3. Menu de três pontos > "Receber link pré-preenchido". Preencha cada pergunta com um texto qualquer (ex.: 111, 222...), clique em "Receber link" e copie o link.
 4. No link aparecem códigos "entry.NNNNNNN=" (um por pergunta, na ordem criada). Anote cada código.
 5. Abra o index.html, procure "googleForm" e preencha:
    - url: o endereço do formulário trocando "viewform..." por "formResponse" (termina em /formResponse)
-   - fields: o código entry.NNNNNNN de cada pergunta (name, email, m1, m2, m3, m4, tentativas, situacao, enviadoEm)
+   - fields: o código entry.NNNNNNN de cada pergunta (name, email, m1, m2, m3, m4, tentativas, situacao). Deixe enviadoEm vazio, a não ser que você crie uma pergunta "Enviado em"
 6. Suba o index.html no GitHub e teste com um e-mail seu. A linha aparece na planilha em alguns segundos.
 Observações:
-- O formulário atual ainda não tem a pergunta "Módulo 4". Enquanto o código m4 estiver vazio no index.html, o resultado do módulo 4 chega junto na coluna do Módulo 3 (exemplo: "4 de 4 | Módulo 4: 3 de 4"). Para ter coluna própria, crie a pergunta "Módulo 4" no formulário, pegue o código dela (passos 3 e 4) e cole em m4.
+- Se apagar uma pergunta do formulário e criar outra no lugar, o código muda. Pegue o código novo (passos 3 e 4) e troque em fields. Mudar só o título não muda o código.
 - Cada módulo concluído gera uma nova linha. A linha mais recente de cada e-mail é a situação atual. Filtre pela coluna Situação = "Concluído" para ver quem terminou.
 - O formulário não pode exigir login nem limitar a uma resposta, senão o envio do site é recusado.
 - O navegador não confirma o recebimento. Faça o teste de ponta a ponta antes de divulgar.
